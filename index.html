@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Υπολογιστής πιθανοτήτων πόκερ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14573f">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poker">
+<style>
+:root{--bg:#eef2ef;--card:#fff;--ink:#14211b;--mute:#5c6b63;--line:#d3ddd7;--felt:#14573f;--good:#177245;--warn:#9a6200;--bad:#b3261e;--s:#16191d;--h:#c62828;--d:#1463c6;--c:#14803c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+h1{font-size:1.25rem;margin:0}h2{font-size:.95rem;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--d);outline-offset:1px}
+.s0{color:var(--s)}.s1{color:var(--h)}.s2{color:var(--d)}.s3{color:var(--c)}
+</style>
+</head>
+<body>
+<main>
+<h1>Υπολογιστής πόκερ · Texas Hold'em</h1>
+
+<style>
+#table{background:var(--felt);border:0;color:#fff;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+.grp span{display:block;font-size:.8rem;margin-bottom:4px;opacity:.85}.slots{display:flex;gap:5px}
+.slot{width:44px;height:62px;border-radius:7px;border:2px dashed #ffffff66;background:transparent;font-weight:700;font-size:1.15rem;padding:0;line-height:1.1}
+.slot.full{background:var(--card);border:2px solid var(--card)}.slot.next{border:3px solid #ffd54a}
+</style>
+<section id="table">
+  <div class="grp"><span>Τα φύλλα σου</span><div class="slots" id="hero"></div></div>
+  <div class="grp"><span>Τραπέζι (flop, turn, river)</span><div class="slots" id="board"></div></div>
+</section>
+
+<style>
+#verdict{border-left:8px solid var(--line)}#verdict b{display:block;font-size:1.5rem}#verdict p{margin:2px 0 0;color:var(--mute)}
+#verdict.good{border-left-color:var(--good)}#verdict.good b{color:var(--good)}#verdict.warn{border-left-color:var(--warn)}#verdict.warn b{color:var(--warn)}#verdict.bad{border-left-color:var(--bad)}#verdict.bad b{color:var(--bad)}
+</style>
+<section id="verdict" aria-live="polite"><b>Διάλεξε τα 2 φύλλα σου</b><p>Πάτα πρώτα τα δικά σου και μετά του τραπεζιού.</p></section>
+
+<style>
+#picker{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;padding:8px}
+.pk{height:46px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-weight:700;font-size:.9rem;padding:0;line-height:1.1}
+.pk:disabled{opacity:.18;cursor:default}
+.row{display:flex;gap:8px;justify-content:flex-end;grid-column:1/-1;margin-top:6px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px}
+</style>
+<section id="picker"></section>
+
+<style>
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--mute)}
+.fields input,.fields select{color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:1rem;width:100%}
+</style>
+<section>
+  <div class="fields">
+    <label>Αντίπαλοι ακόμα στο χέρι<select id="opp"></select></label>
+    <label>Τι φύλλα παίζουν<select id="range"><option value="1">Τυχαία</option><option value="0.5">Καλά: το top 50%</option><option value="0.25">Σφιχτοί: το top 25%</option><option value="0.1">Μόνο δυνατά: top 10%</option></select></label>
+    <label>Pot τώρα (μαζί με τα πονταρίσματά τους)<input id="pot" type="number" inputmode="decimal" min="0" placeholder="π.χ. 100"></label>
+    <label>Πόσα πρέπει να βάλεις για call<input id="call" type="number" inputmode="decimal" min="0" placeholder="0 αν δεν πόνταρε κανείς"></label>
+  </div>
+</section>
+
+<style>
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-bottom:8px}
+.nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}td{padding:4px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
+.note{color:var(--mute);font-size:.82rem;margin:0}
+</style>
+<section id="details" hidden>
+  <h2>Πιθανότητες</h2>
+  <div class="bar" id="bar"></div>
+  <div class="nums" id="nums"></div>
+  <h2 style="margin-top:14px">Τι χέρι θα έχεις στο τέλος</h2>
+  <p class="note" id="now"></p>
+  <table id="cats"></table>
+</section>
+<p class="note">Οι πιθανότητες βγαίνουν από προσομοίωση (έως 100.000 μοιρασιές, απόκλιση περίπου ±0,5%). Η πρόταση είναι καθαρά μαθηματική: δεν υπολογίζει bluff, θέση, στοίβες ή τα επόμενα πονταρίσματα. Τα online site συνήθως απαγορεύουν βοηθήματα την ώρα του παιχνιδιού, οπότε χρησιμοποίησέ το για εξάσκηση και ανάλυση χεριών.</p>
+</main>
+
+<script id="engine">
+// card = rank*4+suit, rank 0..12 (2..A)
+function straightHigh(m){for(let h=12;h>=4;h--){const k=31<<(h-4);if((m&k)===k)return h}return (m&4111)===4111?3:-1}
+function topk(m,n){let v=0,c=0;for(let r=12;r>=0&&c<n;r--)if(m>>r&1){v=v*16+r;c++}return v}
+const cnt=new Int8Array(13),sm=[0,0,0,0],sn=[0,0,0,0];
+function evaluate(cards){
+  cnt.fill(0);sm[0]=sm[1]=sm[2]=sm[3]=0;sn[0]=sn[1]=sn[2]=sn[3]=0;let all=0;
+  for(const c of cards){const r=c>>2,s=c&3;cnt[r]++;sm[s]|=1<<r;sn[s]++;all|=1<<r}
+  let fl=-1;for(let s=0;s<4;s++)if(sn[s]>=5)fl=s;
+  if(fl>=0){const h=straightHigh(sm[fl]);if(h>=0)return 8*1048576+h}
+  let q=-1,t=-1,t2=-1,p=-1,p2=-1;
+  for(let r=12;r>=0;r--){const n=cnt[r];if(n===4)q=r;else if(n===3){if(t<0)t=r;else if(t2<0)t2=r}else if(n===2){if(p<0)p=r;else if(p2<0)p2=r}}
+  if(q>=0)return 7*1048576+q*16+topk(all&~(1<<q),1);
+  if(t>=0&&(t2>=0||p>=0))return 6*1048576+t*16+Math.max(t2,p);
+  if(fl>=0)return 5*1048576+topk(sm[fl],5);
+  const st=straightHigh(all);if(st>=0)return 4*1048576+st;
+  if(t>=0)return 3*1048576+t*256+topk(all&~(1<<t),2);
+  if(p2>=0)return 2*1048576+p*256+p2*16+topk(all&~(1<<p)&~(1<<p2),1);
+  if(p>=0)return 1048576+p*4096+topk(all&~(1<<p),3);
+  return topk(all,5);
+}
+// Chen formula: preflop strength, used for opponent ranges
+function chen(a,b){
+  let x=a>>2,y=b>>2;if(y>x)[x,y]=[y,x];
+  let s=x===12?10:x===11?8:x===10?7:x===9?6:(x+2)/2;
+  if(x===y)return Math.max(5,s*2);
+  if((a&3)===(b&3))s+=2;
+  const g=x-y-1;s-=[0,1,2,4][g]??5;
+  if(g<2&&x<10)s+=1;
+  return s;
+}
+const scores=[];for(let a=0;a<52;a++)for(let b=a+1;b<52;b++)scores.push(chen(a,b));scores.sort((a,b)=>b-a);
+function simulate(hero,board,opps,range,n,acc){
+  const used=new Set([...hero,...board]),deck=[];for(let c=0;c<52;c++)if(!used.has(c))deck.push(c);
+  const min=range>=1?-99:scores[Math.floor(scores.length*range)-1];
+  const len=deck.length,my=[...hero,0,0,0,0,0],op=[0,0,0,0,0,0,0];
+  let i;const swap=j=>{const t=deck[i];deck[i]=deck[j];deck[j]=t};
+  for(let it=0;it<n;it++){
+    i=0;const hands=[];
+    for(let o=0;o<opps;o++){
+      for(let tries=0;;tries++){
+        const a=i+Math.random()*(len-i)|0;i===a||swap(a);i++;
+        const b=i+Math.random()*(len-i)|0;i===b||swap(b);i++;
+        if(tries>200||chen(deck[i-2],deck[i-1])>=min)break;
+        i-=2;
+      }
+      hands.push(deck[i-2],deck[i-1]);
+    }
+    for(let k=0;k<5;k++){
+      let c=board[k];
+      if(c===undefined){swap(i+Math.random()*(len-i)|0);c=deck[i++]}
+      my[2+k]=op[2+k]=c;
+    }
+    const me=evaluate(my);let lost=false,ties=0;
+    for(let o=0;o<opps;o++){op[0]=hands[2*o];op[1]=hands[2*o+1];const v=evaluate(op);if(v>me){lost=true;break}if(v===me)ties++}
+    if(lost)acc.lose++;else if(ties){acc.tie++;acc.eq+=1/(ties+1)}else{acc.win++;acc.eq++}
+    const cat=me>>20;acc.cats[cat===8&&(me&15)===12?9:cat]++;acc.n++;
+  }
+}
+</script>
+
+<script>
+const R="23456789TJQKA",S=["♠","♥","♦","♣"],SN=["μπαστούνι","κούπα","καρό","σπαθί"];
+const NAMES=["Τίποτα (high card)","Ένα ζευγάρι","Δύο ζευγάρια","Τριάδα","Κέντα","Χρώμα","Φουλ","Καρέ","Κέντα χρώμα","Βασιλική κέντα χρώμα"];
+const $=id=>document.getElementById(id);
+let cards=Array(7).fill(null),sel=0,run=0;
+const face=c=>(R[c>>2]==="T"?"10":R[c>>2])+"<br>"+S[c&3];
+const pct=x=>(100*x).toFixed(1).replace(".",",")+"%";
+for(let i=1;i<=8;i++)$("opp").add(new Option(i,i));
+const slots=[];
+for(let i=0;i<7;i++){const b=document.createElement("button");b.type="button";slots.push(b);$(i<2?"hero":"board").append(b);
+  b.onclick=()=>{if(cards[i]!==null)cards[i]=null;sel=i;update()}}
+const keys=[];
+for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s,b=document.createElement("button");b.type="button";b.className="pk s"+s;b.innerHTML=face(c);
+  b.setAttribute("aria-label",R[r]+" "+SN[s]);keys[c]=b;$("picker").append(b);
+  b.onclick=()=>{if(sel<0)return;cards[sel]=c;sel=cards.indexOf(null);update()}}
+const row=document.createElement("div");row.className="row";
+row.innerHTML='<button type="button" class="btn" id="clearBoard">Σβήσε το τραπέζι</button><button type="button" class="btn" id="newHand">Νέο χέρι</button>';
+$("picker").append(row);
+$("newHand").onclick=()=>{cards.fill(null);sel=0;$("pot").value="";$("call").value="";update()};
+$("clearBoard").onclick=()=>{cards.fill(null,2);sel=cards.indexOf(null);update()};
+for(const id of["opp","range"])$(id).onchange=()=>update();
+let last=null;
+for(const id of["pot","call"])$(id).oninput=()=>{save();if(last)show(last)};
+
+function say(cls,title,text){const v=$("verdict");v.className=cls;v.innerHTML="<b>"+title+"</b><p>"+text+"</p>"}
+function save(){try{localStorage.setItem("poker",JSON.stringify(state()))}catch{}}
+function state(){return{cards,opp:$("opp").value,range:$("range").value,pot:$("pot").value,call:$("call").value}}
+
+function update(){
+  slots.forEach((b,i)=>{const c=cards[i];b.className="slot"+(c===null?"":" full s"+(c&3))+(i===sel?" next":"");b.innerHTML=c===null?"":face(c);
+    b.setAttribute("aria-label",c===null?"Κενή θέση":"Αφαίρεσε "+R[c>>2]+" "+SN[c&3])});
+  keys.forEach((b,c)=>b.disabled=cards.includes(c));
+  save();
+  const id=++run;last=null;$("details").hidden=true;
+  const hero=cards.slice(0,2).filter(c=>c!==null),board=cards.slice(2).filter(c=>c!==null);
+  if(hero.length<2)return say("","Διάλεξε τα 2 φύλλα σου","Πάτα πρώτα τα δικά σου και μετά του τραπεζιού.");
+  if(board.length===1||board.length===2)return say("","Συμπλήρωσε το flop","Το flop έχει 3 φύλλα.");
+  say("","Υπολογίζω…","");
+  const acc={n:0,win:0,tie:0,lose:0,eq:0,cats:Array(10).fill(0)},opps=+$("opp").value,range=+$("range").value;
+  (function step(){
+    if(id!==run)return;
+    const t=performance.now();
+    do simulate(hero,board,opps,range,1000,acc);while(performance.now()-t<60&&acc.n<100000);
+    last={acc,opps,hero,board};show(last);
+    if(acc.n<100000)setTimeout(step,0);
+  })();
+}
+
+function show({acc,opps,hero,board}){
+  const eq=acc.eq/acc.n,pot=Math.max(0,+$("pot").value||0),call=Math.max(0,+$("call").value||0);
+  const fair=1/(opps+1),strong=k=>eq>=fair+(1-fair)*k;
+  const num=x=>x.toLocaleString("el-GR",{maximumFractionDigits:2});
+  if(!call){
+    if(strong(.25))say("good","Πόνταρε","Κερδίζεις "+pct(eq)+", πολύ πάνω από το μέσο "+pct(fair)+"."+(pot?" Λογικό ποντάρισμα: "+num(pot/2)+" έως "+num(pot*.75)+".":" Περίπου μισό έως ¾ του pot."));
+    else say("warn","Κάνε check","Κερδίζεις "+pct(eq)+". Δεν φτάνει για να ποντάρεις, και το check είναι δωρεάν.");
+  }else if(!pot){
+    say("warn","Γράψε το pot","Χωρίς αυτό δεν βγαίνει αν συμφέρει το call. Κερδίζεις "+pct(eq)+".");
+  }else{
+    const need=call/(pot+call),ev=eq*(pot+call)-call;
+    const info="Κερδίζεις "+pct(eq)+", χρειάζεσαι τουλάχιστον "+pct(need)+". Μέση απόδοση του call: "+(ev>=0?"+":"")+num(ev)+".";
+    if(Math.abs(eq-need)<=.02)say("warn","Οριακό",info+" Μακροπρόθεσμα ούτε κερδίζεις ούτε χάνεις ουσιαστικά.");
+    else if(eq<need)say("bad","Πάσο (fold)",info);
+    else if(strong(.4))say("good","Raise",info);
+    else say("good","Πλήρωσε (call)",info);
+  }
+  $("details").hidden=false;
+  $("bar").innerHTML=[["win","good"],["tie","warn"],["lose","bad"]].map(([k,c])=>'<i style="width:'+100*acc[k]/acc.n+'%;background:var(--'+c+')"></i>').join("");
+  $("nums").innerHTML="<span>Νίκη <b>"+pct(acc.win/acc.n)+"</b></span><span>Ισοπαλία <b>"+pct(acc.tie/acc.n)+"</b></span><span>Ήττα <b>"+pct(acc.lose/acc.n)+"</b></span>";
+  $("now").textContent=board.length?"Τώρα έχεις: "+NAMES[evaluate([...hero,...board])>>20]:"";
+  $("cats").innerHTML=acc.cats.map((v,i)=>v?"<tr><td>"+NAMES[i]+"</td><td>"+(v/acc.n<.001?"<0,1%":pct(v/acc.n))+"</td></tr>":"").reverse().join("");
+}
+
+function start(d){
+  if(d&&d.cards){cards=d.cards;for(const k of["opp","range","pot","call"])$(k).value=d[k];sel=cards.indexOf(null)}
+  update();
+}
+let saved=null;try{saved=JSON.parse(localStorage.getItem("poker"))}catch{}
+start(saved);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
