@@ -15,41 +15,41 @@
 html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{touch-action:manipulation}input{-webkit-user-select:text;user-select:text;font-size:16px}
-:root{--bg:#eef2ef;--card:#fff;--ink:#14211b;--mute:#5c6b63;--line:#d3ddd7;--felt:#14573f;--good:#177245;--warn:#9a6200;--bad:#b3261e;--s:#16191d;--h:#c62828;--d:#1463c6;--c:#14803c;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}
+:root{--bg:#eef2ef;--card:#fff;--ink:#14211b;--mute:#5c6b63;--line:#d3ddd7;--felt:#14573f;--good:#177245;--warn:#9a6200;--bad:#b3261e;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
-h1{font-size:1.25rem;margin:0}h2{font-size:.95rem;margin:0 0 8px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--d);outline-offset:1px}
-.s0{color:var(--s)}.s1{color:var(--h)}.s2{color:var(--d)}.s3{color:var(--c)}
+main{max-width:620px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px}
+h1{font-size:1.25rem;margin:0}h2{font-size:.9rem;margin:0 0 4px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #1463c6;outline-offset:1px}
+.s0,.s3{color:#111}.s1,.s2{color:#d0021b}
 </style>
 </head>
 <body>
 <main>
-<h1>Υπολογιστής πόκερ · Texas Hold'em</h1>
+
 
 <style>
-#table{background:var(--felt);border:0;color:#fff;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
-.grp span{display:block;font-size:.8rem;margin-bottom:4px;opacity:.85}.slots{display:flex;gap:5px}
-.slot{width:44px;height:62px;border-radius:7px;border:2px dashed #ffffff66;background:transparent;font-weight:700;font-size:1.15rem;padding:0;line-height:1.1}
-.slot.full{background:var(--card);border:2px solid var(--card)}.slot.next{border:3px solid #ffd54a}
+#table{background:var(--felt);border:0;color:#fff;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:8px}
+.slots{display:flex;gap:4px}.grp:first-child{flex:2}.grp:last-child{flex:5}
+.slot{flex:1;min-width:0;max-width:48px;height:58px;border-radius:7px;border:2px dashed #ffffff66;background:transparent;font-weight:700;font-size:1.15rem;padding:0;line-height:1.1}
+.slot.full{background:#fff;border:2px solid #fff}.slot.next{border:3px solid #ffd54a}
 </style>
 <section id="table">
-  <div class="grp"><span>Τα φύλλα σου</span><div class="slots" id="hero"></div></div>
-  <div class="grp"><span>Τραπέζι (flop, turn, river)</span><div class="slots" id="board"></div></div>
+  <div class="grp"><div class="slots" id="hero"></div></div>
+  <div class="grp"><div class="slots" id="board"></div></div>
 </section>
 
 <style>
-#verdict{border-left:8px solid var(--line)}#verdict b{display:block;font-size:1.5rem}#verdict p{margin:2px 0 0;color:var(--mute)}
+#verdict{border-left:8px solid var(--line)}#verdict b{display:block;font-size:1.35rem;line-height:1.2}#verdict p{margin:2px 0 0;color:var(--mute)}
 #verdict.good{border-left-color:var(--good)}#verdict.good b{color:var(--good)}#verdict.warn{border-left-color:var(--warn)}#verdict.warn b{color:var(--warn)}#verdict.bad{border-left-color:var(--bad)}#verdict.bad b{color:var(--bad)}
 </style>
 <section id="verdict" aria-live="polite" hidden></section>
 
 <style>
 #picker{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;padding:8px}
-.pk{height:46px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-weight:700;font-size:.9rem;padding:0;line-height:1.1}
+.pk{height:42px;border:1px solid #c9ced3;border-radius:5px;background:#fff;font-weight:700;font-size:.9rem;padding:0;line-height:1.1}
 .pk:disabled{opacity:.18;cursor:default}
 .row{display:flex;gap:8px;justify-content:flex-end;grid-column:1/-1;margin-top:6px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px}
@@ -63,10 +63,10 @@ label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--mu
 </style>
 <section>
   <div class="fields">
-    <label>Αντίπαλοι ακόμα στο χέρι<select id="opp"></select></label>
-    <label>Τι φύλλα παίζουν<select id="range"><option value="1">Τυχαία</option><option value="0.5">Καλά: το top 50%</option><option value="0.25">Σφιχτοί: το top 25%</option><option value="0.1">Μόνο δυνατά: top 10%</option></select></label>
-    <label>Pot τώρα (μαζί με τα πονταρίσματά τους)<input id="pot" type="number" inputmode="decimal" min="0" placeholder="π.χ. 100"></label>
-    <label>Πόσα πρέπει να βάλεις για call<input id="call" type="number" inputmode="decimal" min="0" placeholder="0 αν δεν πόνταρε κανείς"></label>
+    <label>Αντίπαλοι<select id="opp"></select></label>
+    <label>Παίζουν με<select id="range"><option value="1">Τυχαία</option><option value="0.5">Top 50%</option><option value="0.25">Top 25%</option><option value="0.1">Top 10%</option></select></label>
+    <label>Pot<input id="pot" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+    <label>Για call<input id="call" type="number" inputmode="decimal" min="0" placeholder="0"></label>
   </div>
 </section>
 
@@ -75,21 +75,14 @@ label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--mu
 .nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}td{padding:4px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
 .note{color:var(--mute);font-size:.82rem;margin:0}
-.out{border-top:1px solid var(--line);padding:6px 0}.out div:first-child{display:flex;justify-content:space-between;gap:8px}
-.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-weight:700;font-size:.9rem}
-#outs,#beats{margin-bottom:14px}
+.out{border-top:1px solid var(--line);padding:4px 0}.out div:first-child{display:flex;justify-content:space-between;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{background:#fff;border:1px solid #c9ced3;border-radius:5px;padding:1px 6px;font-weight:700;font-size:.9rem}
+#outs:not(:empty){margin-bottom:10px}
 </style>
 <section id="details" hidden>
   <div id="outs"></div>
   <div id="beats"></div>
-  <h2>Πιθανότητες</h2>
-  <div class="bar" id="bar"></div>
-  <div class="nums" id="nums"></div>
-  <h2 style="margin-top:14px">Τι χέρι θα έχεις στο τέλος</h2>
-  <p class="note" id="now"></p>
-  <table id="cats"></table>
 </section>
-<p class="note">Οι πιθανότητες βγαίνουν από προσομοίωση (έως 100.000 μοιρασιές, απόκλιση περίπου ±0,5%). Η πρόταση είναι καθαρά μαθηματική: δεν υπολογίζει bluff, θέση, στοίβες ή τα επόμενα πονταρίσματα. Τα online site συνήθως απαγορεύουν βοηθήματα την ώρα του παιχνιδιού, οπότε χρησιμοποίησέ το για εξάσκηση και ανάλυση χεριών.</p>
 </main>
 
 <script id="engine">
@@ -169,15 +162,14 @@ for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s,b=document.createElemen
   b.setAttribute("aria-label",R[r]+" "+SN[s]);keys[c]=b;$("picker").append(b);
   b.onclick=()=>{if(sel<0)return;cards[sel]=c;sel=cards.indexOf(null);update()}}
 const row=document.createElement("div");row.className="row";
-row.innerHTML='<button type="button" class="btn" id="clearBoard">Σβήσε το τραπέζι</button><button type="button" class="btn" id="newHand">Νέο χέρι</button>';
+row.innerHTML='<button type="button" class="btn" id="newHand">Νέο χέρι</button>';
 $("picker").append(row);
 $("newHand").onclick=()=>{cards.fill(null);sel=0;$("pot").value="";$("call").value="";update()};
-$("clearBoard").onclick=()=>{cards.fill(null,2);sel=cards.indexOf(null);update()};
 for(const id of["opp","range"])$(id).onchange=()=>update();
 let last=null;
 for(const id of["pot","call"])$(id).oninput=()=>{save();if(last)show(last)};
 
-function say(cls,title,text){const v=$("verdict");v.hidden=false;v.className=cls;v.innerHTML="<b>"+title+"</b><p>"+text+"</p>"}
+function say(cls,title,text){const v=$("verdict");v.hidden=false;v.className=cls;v.innerHTML="<b>"+title+"</b>"+(text?"<p>"+text+"</p>":"")+(last?"<p>Νίκη "+pct(last.acc.win/last.acc.n)+" · Ισοπαλία "+pct(last.acc.tie/last.acc.n)+" · Ήττα "+pct(last.acc.lose/last.acc.n)+"</p>":"")}
 function save(){try{localStorage.setItem("poker",JSON.stringify(state()))}catch{}}
 function state(){return{cards,opp:$("opp").value,range:$("range").value,pot:$("pot").value,call:$("call").value}}
 
@@ -213,7 +205,7 @@ function analyse(hero,board,range){
     const by={};let n=0;
     for(const c of deck){const k=evaluate([...hero,...board,c])>>20;if(k>cat&&k>evaluate([...board,c])>>20){(by[k]??=[]).push(c);n++}}
     const u=deck.length,next=n/u,river=board.length===3?1-(u-n)*(u-1-n)/(u*(u-1)):next;
-    $("outs").innerHTML="<h2>Τα outs σου: "+n+"</h2>"+(n?'<p class="note">Στο επόμενο φύλλο '+pct(next)+(board.length===3?", μέχρι το river "+pct(river):"")+". Out σημαίνει ότι δυναμώνει το χέρι σου, όχι ότι κερδίζεις σίγουρα.</p>":'<p class="note">Κανένα φύλλο δεν σε ανεβάζει κατηγορία.</p>')+
+    $("outs").innerHTML="<h2>Τα outs σου: "+n+"</h2>"+(n?'<p class="note">Επόμενο φύλλο '+pct(next)+(board.length===3?" · ως το river "+pct(river):"")+"</p>":"")+
       Object.keys(by).sort((a,b)=>b-a).map(k=>'<div class="out"><div><span>'+NAMES[k]+"</span><b>"+by[k].length+'</b></div><div class="chips">'+by[k].sort((a,b)=>b-a).map(c=>'<span class="chip s'+(c&3)+'">'+short(c)+"</span>").join("")+"</div></div>").join("");
   }
   const min=range>=1?-99:scores[Math.floor(scores.length*range)-1],by={};let all=0,n=0;
@@ -225,9 +217,9 @@ function analyse(hero,board,range){
     const name=R[hi].replace("T","10")+"-"+R[lo].replace("T","10")+(k===5||k>=8?" ("+((a&3)===(b&3)?S[a&3]:S[a&3]+S[b&3])+")":"");
     g.hands.set(name,Math.max(g.hands.get(name)||0,v));
   }
-  $("beats").innerHTML="<h2>Τι σε κερδίζει τώρα</h2>"+(n?'<p class="note">'+pct(n/all)+" των πιθανών χεριών ενός αντιπάλου ("+n+" από "+all+").</p>":'<p class="note">Τίποτα. Αυτή τη στιγμή έχεις το καλύτερο δυνατό χέρι ή ισοπαλία.</p>')+
+  $("beats").innerHTML="<h2>Σε κερδίζουν: "+(n?pct(n/all)+" των χεριών":"κανένα χέρι")+"</h2>"+
     Object.keys(by).sort((a,b)=>b-a).map(k=>{const g=by[k],l=[...g.hands].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-      return'<div class="out"><div><span>'+NAMES[k]+"</span><b>"+pct(g.n/all)+'</b></div><div class="note">'+l.slice(0,10).join(", ")+(l.length>10?" και άλλα "+(l.length-10):"")+"</div></div>"}).join("");
+      return'<div class="out"><div><span>'+NAMES[k]+"</span><b>"+pct(g.n/all)+'</b></div><div class="note">'+l.slice(0,5).join(", ")+(l.length>5?" …":"")+"</div></div>"}).join("");
 }
 
 function show({acc,opps,hero,board}){
@@ -235,23 +227,19 @@ function show({acc,opps,hero,board}){
   const fair=1/(opps+1),strong=k=>eq>=fair+(1-fair)*k;
   const num=x=>x.toLocaleString("el-GR",{maximumFractionDigits:2});
   if(!call){
-    if(strong(.25))say("good","Πόνταρε","Κερδίζεις "+pct(eq)+", πολύ πάνω από το μέσο "+pct(fair)+"."+(pot?" Λογικό ποντάρισμα: "+num(pot/2)+" έως "+num(pot*.75)+".":" Περίπου μισό έως ¾ του pot."));
-    else say("warn","Κάνε check","Κερδίζεις "+pct(eq)+". Δεν φτάνει για να ποντάρεις, και το check είναι δωρεάν.");
+    if(strong(.25))say("good","Πόνταρε",pot?num(pot/2)+" έως "+num(pot*.75):"");
+    else say("warn","Κάνε check","");
   }else if(!pot){
-    say("warn","Γράψε το pot","Χωρίς αυτό δεν βγαίνει αν συμφέρει το call. Κερδίζεις "+pct(eq)+".");
+    say("warn","Γράψε το pot","");
   }else{
     const need=call/(pot+call),ev=eq*(pot+call)-call;
-    const info="Κερδίζεις "+pct(eq)+", χρειάζεσαι τουλάχιστον "+pct(need)+". Μέση απόδοση του call: "+(ev>=0?"+":"")+num(ev)+".";
-    if(Math.abs(eq-need)<=.02)say("warn","Οριακό",info+" Μακροπρόθεσμα ούτε κερδίζεις ούτε χάνεις ουσιαστικά.");
+    const info="Θέλεις "+pct(need)+", έχεις "+pct(eq)+" ("+(ev>=0?"+":"")+num(ev)+")";
+    if(Math.abs(eq-need)<=.02)say("warn","Οριακό",info);
     else if(eq<need)say("bad","Πάσο (fold)",info);
     else if(strong(.4))say("good","Raise",info);
     else say("good","Πλήρωσε (call)",info);
   }
-  $("details").hidden=false;
-  $("bar").innerHTML=[["win","good"],["tie","warn"],["lose","bad"]].map(([k,c])=>'<i style="width:'+100*acc[k]/acc.n+'%;background:var(--'+c+')"></i>').join("");
-  $("nums").innerHTML="<span>Νίκη <b>"+pct(acc.win/acc.n)+"</b></span><span>Ισοπαλία <b>"+pct(acc.tie/acc.n)+"</b></span><span>Ήττα <b>"+pct(acc.lose/acc.n)+"</b></span>";
-  $("now").textContent=board.length?"Τώρα έχεις: "+NAMES[evaluate([...hero,...board])>>20]:"";
-  $("cats").innerHTML=acc.cats.map((v,i)=>v?"<tr><td>"+NAMES[i]+"</td><td>"+(v/acc.n<.001?"<0,1%":pct(v/acc.n))+"</td></tr>":"").reverse().join("");
+  $("details").hidden=board.length<3;
 }
 
 function start(d){
