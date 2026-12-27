@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visi
 #verdict{border-left:8px solid var(--line)}#verdict b{display:block;font-size:1.5rem}#verdict p{margin:2px 0 0;color:var(--mute)}
 #verdict.good{border-left-color:var(--good)}#verdict.good b{color:var(--good)}#verdict.warn{border-left-color:var(--warn)}#verdict.warn b{color:var(--warn)}#verdict.bad{border-left-color:var(--bad)}#verdict.bad b{color:var(--bad)}
 </style>
-<section id="verdict" aria-live="polite"><b>Διάλεξε τα 2 φύλλα σου</b><p>Πάτα πρώτα τα δικά σου και μετά του τραπεζιού.</p></section>
+<section id="verdict" aria-live="polite" hidden></section>
 
 <style>
 #picker{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;padding:8px}
@@ -172,7 +172,7 @@ for(const id of["opp","range"])$(id).onchange=()=>update();
 let last=null;
 for(const id of["pot","call"])$(id).oninput=()=>{save();if(last)show(last)};
 
-function say(cls,title,text){const v=$("verdict");v.className=cls;v.innerHTML="<b>"+title+"</b><p>"+text+"</p>"}
+function say(cls,title,text){const v=$("verdict");v.hidden=false;v.className=cls;v.innerHTML="<b>"+title+"</b><p>"+text+"</p>"}
 function save(){try{localStorage.setItem("poker",JSON.stringify(state()))}catch{}}
 function state(){return{cards,opp:$("opp").value,range:$("range").value,pot:$("pot").value,call:$("call").value}}
 
@@ -183,7 +183,7 @@ function update(){
   save();
   const id=++run;last=null;$("details").hidden=true;
   const hero=cards.slice(0,2).filter(c=>c!==null),board=cards.slice(2).filter(c=>c!==null);
-  if(hero.length<2)return say("","Διάλεξε τα 2 φύλλα σου","Πάτα πρώτα τα δικά σου και μετά του τραπεζιού.");
+  if(hero.length<2){$("verdict").hidden=true;return}
   if(board.length===1||board.length===2)return say("","Συμπλήρωσε το flop","Το flop έχει 3 φύλλα.");
   say("","Υπολογίζω…","");
   const acc={n:0,win:0,tie:0,lose:0,eq:0,cats:Array(10).fill(0)},opps=+$("opp").value,range=+$("range").value;
@@ -232,6 +232,19 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 // iOS Safari ignores user-scalable=no, so block pinch there too
 for(const t of["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+</script>
+<div id="ptr" aria-hidden="true" style="position:fixed;top:env(safe-area-inset-top);left:50%;transform:translate(-50%,-60px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:.85rem;white-space:nowrap;visibility:hidden"></div>
+<script>
+// pull down from the top to reload (installed apps have no built-in pull to refresh)
+(()=>{const el=document.getElementById("ptr"),NEED=90;let y0=null,d=0;
+const reset=()=>{y0=null;d=0;el.style.visibility="hidden"};
+document.addEventListener("touchstart",e=>{reset();if(e.touches.length===1&&scrollY<=0)y0=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchmove",e=>{if(y0===null)return;if(e.touches.length>1||scrollY>0)return reset();
+  d=e.touches[0].clientY-y0;if(d<=10){el.style.visibility="hidden";return}
+  el.style.visibility="visible";el.textContent=d>=NEED?"Άφησε για ανανέωση":"Τράβα για ανανέωση";
+  el.style.transform="translate(-50%,"+(Math.min(d,NEED)-50)+"px)"},{passive:true});
+document.addEventListener("touchend",()=>{if(y0!==null&&d>=NEED){el.textContent="Ανανέωση…";y0=null;location.reload()}else reset()});
+document.addEventListener("touchcancel",reset);})();
 </script>
 </body>
 </html>
