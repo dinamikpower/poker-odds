@@ -75,8 +75,13 @@ label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--mu
 .nums{display:flex;flex-wrap:wrap;gap:4px 18px;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}td{padding:4px 0;border-top:1px solid var(--line)}td:last-child{text-align:right}
 .note{color:var(--mute);font-size:.82rem;margin:0}
+.out{border-top:1px solid var(--line);padding:6px 0}.out div:first-child{display:flex;justify-content:space-between;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chip{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-weight:700;font-size:.9rem}
+#outs,#beats{margin-bottom:14px}
 </style>
 <section id="details" hidden>
+  <div id="outs"></div>
+  <div id="beats"></div>
   <h2>Πιθανότητες</h2>
   <div class="bar" id="bar"></div>
   <div class="nums" id="nums"></div>
@@ -186,6 +191,7 @@ function update(){
   if(hero.length<2){$("verdict").hidden=true;return}
   if(board.length===1||board.length===2)return say("","Συμπλήρωσε το flop","Το flop έχει 3 φύλλα.");
   say("","Υπολογίζω…","");
+  analyse(hero,board,+$("range").value);
   const acc={n:0,win:0,tie:0,lose:0,eq:0,cats:Array(10).fill(0)},opps=+$("opp").value,range=+$("range").value;
   (function step(){
     if(id!==run)return;
@@ -194,6 +200,34 @@ function update(){
     last={acc,opps,hero,board};show(last);
     if(acc.n<100000)setTimeout(step,0);
   })();
+}
+
+const short=c=>(R[c>>2]==="T"?"10":R[c>>2])+S[c&3];
+function analyse(hero,board,range){
+  $("outs").innerHTML=$("beats").innerHTML="";
+  if(board.length<3)return;
+  const used=new Set([...hero,...board]),deck=[];for(let c=0;c<52;c++)if(!used.has(c))deck.push(c);
+  const mine=evaluate([...hero,...board]),cat=mine>>20;
+  if(board.length<5){
+    // an out lifts my hand to a better category, and not just because the board improved
+    const by={};let n=0;
+    for(const c of deck){const k=evaluate([...hero,...board,c])>>20;if(k>cat&&k>evaluate([...board,c])>>20){(by[k]??=[]).push(c);n++}}
+    const u=deck.length,next=n/u,river=board.length===3?1-(u-n)*(u-1-n)/(u*(u-1)):next;
+    $("outs").innerHTML="<h2>Τα outs σου: "+n+"</h2>"+(n?'<p class="note">Στο επόμενο φύλλο '+pct(next)+(board.length===3?", μέχρι το river "+pct(river):"")+". Out σημαίνει ότι δυναμώνει το χέρι σου, όχι ότι κερδίζεις σίγουρα.</p>":'<p class="note">Κανένα φύλλο δεν σε ανεβάζει κατηγορία.</p>')+
+      Object.keys(by).sort((a,b)=>b-a).map(k=>'<div class="out"><div><span>'+NAMES[k]+"</span><b>"+by[k].length+'</b></div><div class="chips">'+by[k].sort((a,b)=>b-a).map(c=>'<span class="chip s'+(c&3)+'">'+short(c)+"</span>").join("")+"</div></div>").join("");
+  }
+  const min=range>=1?-99:scores[Math.floor(scores.length*range)-1],by={};let all=0,n=0;
+  for(let i=0;i<deck.length;i++)for(let j=i+1;j<deck.length;j++){
+    const a=deck[i],b=deck[j];if(chen(a,b)<min)continue;all++;
+    const v=evaluate([a,b,...board]);if(v<=mine)continue;n++;
+    const k=v>>20,g=by[k]??={n:0,hands:new Map()};g.n++;
+    const hi=Math.max(a>>2,b>>2),lo=Math.min(a>>2,b>>2);
+    const name=R[hi].replace("T","10")+"-"+R[lo].replace("T","10")+(k===5||k>=8?" ("+((a&3)===(b&3)?S[a&3]:S[a&3]+S[b&3])+")":"");
+    g.hands.set(name,Math.max(g.hands.get(name)||0,v));
+  }
+  $("beats").innerHTML="<h2>Τι σε κερδίζει τώρα</h2>"+(n?'<p class="note">'+pct(n/all)+" των πιθανών χεριών ενός αντιπάλου ("+n+" από "+all+").</p>":'<p class="note">Τίποτα. Αυτή τη στιγμή έχεις το καλύτερο δυνατό χέρι ή ισοπαλία.</p>')+
+    Object.keys(by).sort((a,b)=>b-a).map(k=>{const g=by[k],l=[...g.hands].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+      return'<div class="out"><div><span>'+NAMES[k]+"</span><b>"+pct(g.n/all)+'</b></div><div class="note">'+l.slice(0,10).join(", ")+(l.length>10?" και άλλα "+(l.length-10):"")+"</div></div>"}).join("");
 }
 
 function show({acc,opps,hero,board}){
