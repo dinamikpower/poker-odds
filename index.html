@@ -2,7 +2,7 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Υπολογιστής πιθανοτήτων πόκερ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#14573f">
@@ -12,6 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Poker">
 <style>
+html,body{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}input{-webkit-user-select:text;user-select:text;font-size:16px}
 :root{--bg:#eef2ef;--card:#fff;--ink:#14211b;--mute:#5c6b63;--line:#d3ddd7;--felt:#14573f;--good:#177245;--warn:#9a6200;--bad:#b3261e;--s:#16191d;--h:#c62828;--d:#1463c6;--c:#14803c;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1512;--card:#17211c;--ink:#e8f0eb;--mute:#93a69c;--line:#2a3a32;--felt:#10412f;--good:#4fc98a;--warn:#e0a94a;--bad:#f2857d;--s:#e8ecef;--h:#ff6b6b;--d:#62a8ff;--c:#4fcf7a;color-scheme:dark}
@@ -224,6 +227,11 @@ function start(d){
 let saved=null;try{saved=JSON.parse(localStorage.getItem("poker"))}catch{}
 start(saved);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+<script>
+// iOS Safari ignores user-scalable=no, so block pinch there too
+for(const t of["gesturestart","gesturechange"])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
